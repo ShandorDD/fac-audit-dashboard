@@ -1,6 +1,6 @@
 # Federal Audit Clearinghouse — Department of State Audit Review
 
-**Live page:** <https://shandordd.github.io/eJoe_SF270_helper/fac-audit-dashboard/>
+**Live page:** <https://shandordd.github.io/fac-audit-dashboard/>
 
 An independent review of the audits the Department of State (and its grantees)
 files with the Federal Audit Clearinghouse (FAC), fiscal years 2025–2026.
