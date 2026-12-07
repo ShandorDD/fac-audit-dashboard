@@ -18,9 +18,39 @@ This is **not an official Department of State product**.
 | Orgs w/ State findings | Distinct auditees carrying at least one State-line finding |
 | Audits w/ State findings | Reports carrying at least one State-line finding |
 | Direct vs pass-through | Whether the State is the direct awarding agency or the money passed through another entity |
+| Orgs owed an MDL (direct) | Distinct auditees carrying at least one finding on a **direct** State award line — the audits where the Department, not the pass-through entity, owes a management decision (2 CFR 200.521) |
 
 Every card carries the **verbatim finding language** and the auditee's **own
 corrective action plan**, pulled from the FAC API — not summarised or rewritten.
+
+### "DoS owes MDL (direct)" toggle
+
+The toolbar has a **DoS owes MDL (direct)** button that filters the audits down
+to that management-decision population. It is deliberately **stricter** than
+the "State-award findings" button: a finding on a subaward-only line is the
+pass-through entity's decision, not the Department's, so those audits are
+excluded.
+
+The tile and the button count the **obligation**, not the outcome. This page
+does not track whether a management decision letter was actually issued — it
+identifies the audits where the Department owes a decision.
+
+### Award numbers in the drill-downs
+
+Each finding's **Federal awards referenced** list shows, for every award:
+
+```
+award #DRI · 19.501 Public Diplomacy Programs
+```
+
+The **award number** is the value the auditee filed
+(`additional_award_identification`); the **assistance listing number** is the
+agency prefix plus the award extension (`19.501`); the program name comes
+from the award record. Where the auditee filed no award number, the page says
+`award number: none reported` rather than inventing one. Lists longer than 12
+awards collapse behind a **show all** toggle, and identical awards are grouped
+with a count so a list of 1,187 awards stays readable without hiding the
+total.
 
 ## "Check for new audits" button
 
@@ -49,7 +79,7 @@ Everything comes from the public FAC API (`api.fac.gov`):
 
 | Endpoint | What it provides |
 |---|---|
-| `federal_awards` | Which audits exist, their fiscal year, acceptance date, and the awarding agency (prefix `19` = Department of State) |
+| `federal_awards` | Which audits exist, their fiscal year, acceptance date, the awarding agency (prefix `19` = Department of State), and each award's number as filed, assistance listing number and program name |
 | `general` | Auditee name, state, fiscal year, amounts, opinion |
 | `findings` | Per-finding flags: material weakness, questioned cost, repeat finding |
 | `findings_text` | The finding language exactly as the auditors wrote it |
