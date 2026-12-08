@@ -41,6 +41,7 @@ Each finding's **Federal awards referenced** list shows, for every award:
 
 ```
 FAIN 84.063P · 84.063 Federal Pell Grant Program
+FAIN State · bureau LMAQM · FY2019 · grant · #002 · 19.501 Public Diplomacy Programs
 subaward id HOME-ARP-TBRA-UVUCARE-2023 · 14.239 COVID-19 Home Investment Partnerships Program
 award number DRI · 19.501 Public Diplomacy Programs
 ```
@@ -52,6 +53,13 @@ Each line states **what the identifier actually is**, and the label is
   awards that grammar is `S | bureau-or-post-code | 2-digit fiscal year |
   GR-or-CA | counter` (for example `SLMAQM19GR0002`); generic Federal awards
   are assistance-listing-shaped (`84.063P`, `97.049`).
+- **`FAIN State · …`** — a State FAIN that carries structure we can state
+  plainly: which bureau, which fiscal year, grant or cooperative agreement,
+  and which counter. E.g. `SLMAQM19GR0002` renders as
+  `State · bureau LMAQM · FY2019 · grant · #002`. The hyphens are optional at
+  every separator, so `SLMAQM19GR0002`, `SLMAQM19GR002` and
+  `S-LMAQM-19-GR-0002` are the same award. A State FAIN we cannot decode
+  keeps the plain `FAIN` label with the identifier as filed.
 - **`subaward id`** — the value equals the auditee's *own* subaward
   identifier, joined from the Clearinghouse's pass-through table. It is a
   pass-through reference, not a Federal award number.
