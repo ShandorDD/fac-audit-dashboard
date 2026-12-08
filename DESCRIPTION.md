@@ -140,8 +140,9 @@ joining the pass-through table and applying the grammar, never assumed.
 ### 2.5 What the reader can do
 
 - **Filter** by severity, by finding type, by material weakness, by State-line
-  exposure, and by the management-decision population — 13 toolbar controls in
-  total.
+  exposure, and by the management-decision population — eight filter buttons
+  plus three dropdowns (fiscal year, State, sort order) and a free-text
+  search box, twelve controls in all.
 - **Expand** any card to the full finding: the auditors' verbatim language,
   the corrective action plan, and every referenced award.
 - **Check for new audits** straight from the browser. The button queries the
@@ -215,13 +216,20 @@ nothing.
 ## 6. Files
 
 ```
-index.html              the page (generated — do not edit)
-assets/fonts.css        self-hosted EB Garamond + Open Sans
-assets/fac-check.css    styling for the check button and new-audit cards
-assets/fac-check.js     the client-side "check for new audits" logic
-assets/dos-seal.png     the Department of State seal
+index.html               the page (generated — do not edit)
+assets/fonts.css         self-hosted EB Garamond + Open Sans
+assets/fac-check.css     styling for the check button and new-audit cards
+assets/fac-check.js      the client-side "check for new audits" logic
+assets/dos-seal.png      the Department of State seal
+assets/dos-seal-flat.png flat variant of the seal
+assets/dos-lockup.png    horizontal seal + wordmark lockup
+assets/us-flag.png       the US flag
 assets/dos-magnifier.png the seal under a magnifying glass — independent review
 ```
+
+The page ships **no documents** and **no API key**. The "check for new audits"
+button uses a public demo key held in the client-side script; the private key
+never leaves the build machine.
 
 ---
 
