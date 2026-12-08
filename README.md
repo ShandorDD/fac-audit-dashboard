@@ -40,14 +40,28 @@ identifies the audits where the Department owes a decision.
 Each finding's **Federal awards referenced** list shows, for every award:
 
 ```
-award #DRI · 19.501 Public Diplomacy Programs
+FAIN 84.063P · 84.063 Federal Pell Grant Program
+subaward id HOME-ARP-TBRA-UVUCARE-2023 · 14.239 COVID-19 Home Investment Partnerships Program
+award number DRI · 19.501 Public Diplomacy Programs
 ```
 
-The **award number** is the value the auditee filed
-(`additional_award_identification`); the **assistance listing number** is the
-agency prefix plus the award extension (`19.501`); the program name comes
-from the award record. Where the auditee filed no award number, the page says
-`award number: none reported` rather than inventing one. Lists longer than 12
+Each line states **what the identifier actually is**, and the label is
+*proven* rather than guessed:
+
+- **`FAIN`** — the value matches a Federal Award Number grammar. For State
+  awards that grammar is `S | bureau-or-post-code | 2-digit fiscal year |
+  GR-or-CA | counter` (for example `SLMAQM19GR0002`); generic Federal awards
+  are assistance-listing-shaped (`84.063P`, `97.049`).
+- **`subaward id`** — the value equals the auditee's *own* subaward
+  identifier, joined from the Clearinghouse's pass-through table. It is a
+  pass-through reference, not a Federal award number.
+- **`award number`** — the value is neither of the above. It may be an
+  internal code, a procurement number, or free text, so the page does not
+  claim it is a Federal award number.
+- **`award number: none reported`** — the auditee filed no identifier at all.
+
+The assistance listing number is the agency prefix plus the award extension
+(`19.501`); the program name comes from the award record. Lists longer than 12
 awards collapse behind a **show all** toggle, and identical awards are grouped
 with a count so a list of 1,187 awards stays readable without hiding the
 total.
