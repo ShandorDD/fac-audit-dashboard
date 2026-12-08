@@ -19,9 +19,53 @@ This is **not an official Department of State product**.
 | Audits w/ State findings | Reports carrying at least one State-line finding |
 | Direct vs pass-through | Whether the State is the direct awarding agency or the money passed through another entity |
 | Orgs owed an MDL (direct) | Distinct auditees carrying at least one finding on a **direct** State award line — the audits where the Department, not the pass-through entity, owes a management decision (2 CFR 200.521) |
+| USAID / ALN 98.001 | Assistance listing **98.001** (USAID Development Assistance) award lines found in the same corpus, and which management decision each agency owes |
 
 Every card carries the **verbatim finding language** and the auditee's **own
 corrective action plan**, pulled from the FAC API — not summarised or rewritten.
+
+### USAID and the 98.001 population
+
+The corpus is a **State** audit corpus, but USAID money shows up inside it:
+assistance listing **98.001** (USAID Development Assistance) is prefix `98`,
+and 191 of the 548 audits carry at least one prefix-`98` award line. The page
+tracks that money separately from State money, because the two agencies can
+owe a management decision on **the same finding**.
+
+The four USAID buttons in the toolbar are:
+
+| Button | Meaning |
+|---|---|
+| **USAID owes MDL (direct)** | Audits where USAID itself owes a decision — at least one finding sits on a **direct** 98.001 award line |
+| **Both agencies owe MDL** | Audits where DoS *and* USAID each owe a decision on the same audit |
+| **USAID-only MDL** | Audits where USAID owes the decision and the Department has no direct line — the decision is genuinely USAID's alone |
+| **USAID award lines** | Any audit with a finding touching a 98.001 award line, including pass-through-only lines where the decision belongs to the subrecipient |
+
+The counts are stated at three units — **findings**, **orgs** (distinct auditee
+UEI) and **audits** (distinct report) — and the unit is always named, because
+they differ: 29 findings across 14 orgs and 14 audits is not the same
+population as the 38 DoS-direct findings across 24 orgs and 24 audits.
+
+Two rules make the cross-agency numbers honest:
+
+- **A finding is direct for an agency only if it touches that agency's own
+  direct award line.** Money that passed onward is the pass-through entity's
+  decision, so a subaward-only line does *not* create an agency obligation.
+- **The two populations overlap and the page says so.** A finding sitting on
+  both a direct State line and a direct 98.001 line is counted **once** in
+  each agency's total and shown as **both**. The "both" row means one finding
+  with two obligations — not two findings. DoS-direct + USAID-direct =
+  union + both, and that identity is verified on every build.
+
+The buttons filter **audits**; the tiles count **findings**, and the two are
+not the same unit. "USAID-only" is 18 findings across 10 audits, but the
+USAID-only MDL button shows **8** audits — the other two hold USAID-only
+findings *and* separate DoS-direct findings, so DoS owes a decision there too
+and the audit is not USAID's alone.
+
+Per-finding badges name the same thing at the finding level: `direct ALN
+98.001`, `direct State + 98.001` (both agencies), `no direct 98.001 line`,
+and `98.001 pass-through`.
 
 ### "DoS owes MDL (direct)" toggle
 

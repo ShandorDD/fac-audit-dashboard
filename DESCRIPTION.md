@@ -116,6 +116,48 @@ audits where the Department owes a decision. It does **not** track whether a
 decision letter was actually issued. The site says so on its face, in a scope
 note beneath the tiles.
 
+### 2.3a USAID and assistance listing 98.001
+
+The corpus is a State audit corpus, but USAID money is inside it. Assistance
+listing **98.001** (USAID Development Assistance) carries agency prefix `98`,
+and **191** of the 548 audits hold at least one prefix-`98` award line
+(**181** of them with a 98.001 line specifically).
+
+Because a single audit can hold both State and USAID money, the site computes
+the two management-decision populations **separately and then crosses them**,
+rather than merging them into one number:
+
+| Population | Orgs | Audits | Findings |
+|---|---|---|---|
+| DoS-direct (State owes MDL) | 24 | 24 | 38 |
+| USAID-direct (USAID owes MDL) | 14 | 14 | 29 |
+| **Both agencies, same finding** | 6 | 6 | 11 |
+| DoS-only | 19 | 19 | 27 |
+| USAID-only | 10 | 10 | 18 |
+| **Union** | 32 | 32 | 56 |
+
+Two rules keep the cross-tab honest:
+
+1. **Directness is per agency.** A finding is direct for DoS only if it
+   touches a direct *State* line, and direct for USAID only if it touches a
+   direct *98.001* line. A pass-through-only line creates no agency
+   obligation for that agency.
+2. **The populations overlap and the page discloses it.** The "both" row is
+   *one finding carrying two obligations*, not two findings. DoS-direct +
+   USAID-direct = union + both, checked on every build at all three units.
+
+Of the 36 findings touching a 98.001 award line, **13** sit on direct 98.001
+lines only, **7** on subaward lines only, and **16** touch both.
+
+**One label, two units.** The "USAID-only" figure above is a **finding-level**
+class: 18 findings, sitting in 10 audits. The **USAID-only MDL button** is
+**audit-level** and shows **8** audits. They differ by exactly two audits
+(`2025-06-GSAFAC-0000407156`, `2025-06-GSAFAC-0000410163`), which each hold
+USAID-only findings *and* separate DoS-direct findings — so USAID owes a
+decision there, but DoS owes one too, and the audit is not USAID's alone.
+The page keeps the two units apart rather than reconciling them into one
+number.
+
 ### 2.4 The award drill-down
 
 Every finding lists the federal awards it references, with the assistance
