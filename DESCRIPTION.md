@@ -124,6 +124,11 @@ is labelled according to **what it provably is**:
   `S | bureau-or-post-code | fiscal year | GR-or-CA | counter` (e.g.
   `SLMAQM19GR0002`); generic Federal awards are assistance-listing-shaped
   (`84.063P`, `97.049`).
+- **`FAIN State · bureau LMAQM · FY2019 · grant · #002`** — a State FAIN that
+  *decodes*. The hyphens are optional at every separator, so
+  `SLMAQM19GR0002`, `S-AQM-14-GR-067` and `S-LMAQM-19-GR-0002` all decode.
+  A value that does not decode is never forced into this shape; it keeps
+  the plain `FAIN` label below.
 - **`subaward id`** — equals the auditee's *own* subaward identifier, joined
   from the Clearinghouse's pass-through table.
 - **`award number`** — neither of the above; an internal code, a procurement
