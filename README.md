@@ -52,7 +52,10 @@ Each line states **what the identifier actually is**, and the label is
 - **`FAIN`** — the value matches a Federal Award Number grammar. For State
   awards that grammar is `S | bureau-or-post-code | 2-digit fiscal year |
   GR-or-CA | counter` (for example `SLMAQM19GR0002`); generic Federal awards
-  are assistance-listing-shaped (`84.063P`, `97.049`).
+  are assistance-listing-shaped (`84.063P`, `97.049`). A Federal award
+  number written without its dot (`84063P`) counts only when it agrees with
+  the assistance listing number on the same award row (`84.063`), so an
+  internal code that merely resembles a FAIN is not promoted to one.
 - **`FAIN State · …`** — a State FAIN that carries structure we can state
   plainly: which bureau, which fiscal year, grant or cooperative agreement,
   and which counter. E.g. `SLMAQM19GR0002` renders as

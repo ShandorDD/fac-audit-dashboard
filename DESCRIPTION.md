@@ -86,10 +86,12 @@ population; the 38,359 raw rows are what the API actually hands over.
 is the subtle one. A State's obligation depends on whether the Department was
 the *direct* awarding agency for the award the finding sits on. The
 `is_direct` flag on an award row is **not** a reliable proxy — measured on the
-Department's own audits, 35% of non-direct rows still carry a Federal award
-number shape, and 63% of direct rows do. The classification is therefore made
-against a hand-verified ground truth of all 57 State-line findings, and it is
-reconciled against the award rows rather than inferred from them.
+Department's own audits, 19.9% of direct rows carry a Federal award number
+and only 0.1% of non-direct rows do, so the flag and the identifier agree
+far too closely to be used as the deciding evidence. The classification is
+therefore made against a hand-verified ground truth of all 57 State-line
+findings, and it is reconciled against the award rows rather than inferred
+from them.
 
 ### 2.3 The management-decision toggle
 
@@ -142,6 +144,16 @@ all** — its single identifier field mixes Federal award numbers, agency codes
 and free text, sometimes several at once — so the label is established by
 joining the pass-through table and applying the grammar, never assumed.
 
+Because that identifier field is mixed, the grammar alone is not enough to
+call something a FAIN. A Federal award number written without its dot
+(`84063P`) is accepted only when it **agrees with the assistance listing
+number recorded on the same award row** (`84.063`). Numbers that merely
+resemble a FAIN but belong to something else — an internal award number, a
+procurement reference, another agency's award number — are labelled `award
+number`, which is what they are. On the Department's own audits this test
+removes the large majority of what a shape-only rule would have called a
+FAIN.
+
 ### 2.5 What the reader can do
 
 - **Filter** by severity, by finding type, by material weakness, by State-line
@@ -183,10 +195,17 @@ fetch route. Both routes reconcile exactly: 924 findings, 57 State-line, 35
 organisations, zero divergence.
 
 **One honest caveat on the award labels.** The pass-through join is
-authoritative but not complete: it reaches about 70% of the rows where the
-auditee filed a subaward identifier. The remainder are labelled `award number`
-— the honest fallback — rather than being promoted to `FAIN` on a guess.
-`is_direct` is deliberately *not* used to label anything.
+authoritative but it does not apply to every row: 57,574 of the 120,588
+award rows carry a joined subaward identifier, and on 15,173 of them that
+identifier matches the filed value exactly — which is what proves the
+reference is a subaward id rather than a Federal award number. The rest
+are labelled `award number`, the honest fallback, rather than being
+promoted to `FAIN` on a guess. `is_direct` is deliberately *not* used to
+label anything.
+
+Note that the Clearinghouse's own `is_passthrough_award` flag does **not**
+mark the rows that carry subaward identifiers — the two barely overlap, and
+the flag was not used to decide any label.
 
 ---
 
