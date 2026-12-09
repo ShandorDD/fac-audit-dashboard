@@ -175,12 +175,21 @@
   }
 
   function applyAwards(r, rows) {
-    var seen = {};
+    // The award query now spans ALN 19 (Department of State) AND ALN 98
+    // (USAID), so the card must say WHICH agency's money it is. Labelling a
+    // 98.001 line as a "State Award" would misattribute USAID money to the
+    // Department of State -- the exact error the two-agency split exists to
+    // prevent.
+    var seen = {}, prefixes = {};
     rows.forEach(function (a) {
+      var p = String(a.federal_agency_prefix || "");
+      prefixes[p] = 1;
       r.stateAward = true;
       if (a.federal_program_name) seen[a.federal_program_name] = 1;
     });
     r.programs = Object.keys(seen).slice(0, 6);
+    r.hasState = !!prefixes["19"];
+    r.hasUsaid = !!prefixes["98"];
   }
 
   // The API expands one finding into one row per award; collapse by
@@ -223,7 +232,8 @@
   // ---- rendering --------------------------------------------------------
   function flagsHtml(r) {
     var f = "";
-    if (r.stateAward) f += '<span class="flag state">State Award</span>';
+    if (r.hasState) f += '<span class="flag state">State Award</span>';
+    if (r.hasUsaid) f += '<span class="flag usaid">USAID Award</span>';
     if (r.mw) f += '<span class="flag mw">Material Weakness</span>';
     if (r.qc) f += '<span class="flag qc">Questioned Cost</span>';
     if (r.repeat) f += '<span class="flag qc">Repeat</span>';
@@ -248,7 +258,7 @@
 
   function cardHtml(r) {
     var progs = r.programs && r.programs.length
-      ? '<div class="sabox">State programs: <b>' + esc(r.programs.join(" · ")) + "</b></div>" : "";
+      ? '<div class="sabox">Federal programs: <b>' + esc(r.programs.join(" · ")) + "</b></div>" : "";
     var hasDetail = r.findings.length || r.cap;
     var toggle = hasDetail
       ? '<button class="fac-expand" data-rid="' + esc(r.rid) + '">Show finding detail</button>' +
@@ -379,8 +389,13 @@
     out.innerHTML = "";
 
     // 1. discovery — which report_ids are new?
+    // The corpus is the union of the Department of State (ALN 19) and
+    // USAID (ALN 98) award populations, so the check must query BOTH.
+    // Querying prefix 19 alone would never see a USAID-only audit -- the
+    // same blind spot that shrank the corpus from 688 to 548 in the first
+    // place. One request still: the prefixes go in one `in.(19,98)` filter.
     apiAll("federal_awards", {
-      federal_agency_prefix: "eq.19",
+      federal_agency_prefix: "in.(19,98)",
       fac_accepted_date: "gte." + LOOKBACK,
       select: "report_id,audit_year,fac_accepted_date"
     })
@@ -436,10 +451,10 @@
         // allowed to fail on its own without sinking the check.
         return Promise.all([
           settle(apiAll("general", { report_id: IN, select: "report_id,auditee_name,audit_year,auditee_state,fac_accepted_date,is_internal_control_material_weakness_disclosed,total_amount_expended" })),
-          settle(apiAll("federal_awards", { report_id: IN, federal_agency_prefix: "eq.19", select: "report_id,federal_program_name" })),
+          settle(apiAll("federal_awards", { report_id: IN, federal_agency_prefix: "in.(19,98)", select: "report_id,federal_program_name,federal_agency_prefix" })),
           settle(apiAll("findings", { report_id: IN, select: "report_id,reference_number,is_material_weakness,is_questioned_costs,is_repeat_finding,type_requirement" }))
         ]).then(function (parts) {
-          var names = ["metadata", "State award lines", "finding flags"];
+          var names = ["metadata", "federal award lines", "finding flags"];
           parts.forEach(function (p, i) {
             if (!p.ok) notes.push("Could not load " + names[i] + " (" + (p.e && p.e.message ? p.e.message : "error") + ").");
             else if (p.v.truncated) notes.push(names[i] + " were truncated for very large audits.");

@@ -2,9 +2,9 @@
 
 **Live page:** <https://shandordd.github.io/fac-audit-dashboard/>
 
-An independent review of the audits the Department of State (and its grantees)
-files with the Federal Audit Clearinghouse (FAC), fiscal years 2025–2026.
-This is **not an official Department of State product**.
+An independent review of the audits the Department of State and USAID (and
+their grantees) file with the Federal Audit Clearinghouse (FAC), fiscal years
+2025–2026. This is **not an official Department of State product**.
 
 ---
 
@@ -12,7 +12,8 @@ This is **not an official Department of State product**.
 
 | Tile | Meaning |
 |---|---|
-| Audits reviewed | Department-of-State Single Audits pulled from the FAC API and reviewed locally |
+| Audits in corpus | Every FY25/26 Single Audit with a Department of State (ALN 19) or USAID (ALN 98) award line — 688 |
+| Audits reviewed | The 687 of those whose PDF the Clearinghouse publishes and which were read and reviewed locally |
 | Distinct findings | De-duplicated findings (the raw API expands one finding into one row per award) |
 | State-line findings | Findings whose award line is a Department of State award (`federal_agency_prefix = 19`) |
 | Orgs w/ State findings | Distinct auditees carrying at least one State-line finding |
@@ -24,13 +25,34 @@ This is **not an official Department of State product**.
 Every card carries the **verbatim finding language** and the auditee's **own
 corrective action plan**, pulled from the FAC API — not summarised or rewritten.
 
-### USAID and the 98.001 population
+#
+## Scope: what "the corpus" means here
 
-The corpus is a **State** audit corpus, but USAID money shows up inside it:
+The corpus is **every FY25/26 Single Audit carrying at least one Department of
+State (ALN `19`) or USAID (ALN `98`) award line** — **688** audits, verified
+by set equality against the live API in both directions (549 carry a State
+award line, 330 a USAID line, 191 both).
+
+An earlier build queried the award table for prefix `19` only. That is the
+*DoS* population, and it silently omitted **139 USAID-only audits**. The
+corpus is now the union, and the page renders **all 688** audits as cards — the
+verifier fails the build if one goes missing.
+
+**687 of the 688 are reviewed. One is not.** That audit is filed by a tribal
+entity and the Clearinghouse marks it `is_public = false`, so no PDF is
+published and there is no document to read. It appears as a **NOT RATED** card
+carrying the structured API record only. It is not given a severity (that
+would invent a judgement) and not dropped (that would shrink the corpus
+silently).
+
+## USAID and the 98.001 population
+
+USAID money is in the corpus, and for many audits it is the *only* money there:
 assistance listing **98.001** (USAID Development Assistance) is prefix `98`,
-and 191 of the 548 audits carry at least one prefix-`98` award line. The page
-tracks that money separately from State money, because the two agencies can
-owe a management decision on **the same finding**.
+and **330** of the **688** audits carry at least one prefix-`98` award line —
+**139** of them have no Department of State award line at all. The page tracks
+that money separately from State money, because the two agencies can owe a
+management decision on **the same finding**.
 
 The four USAID buttons in the toolbar are:
 
@@ -43,7 +65,7 @@ The four USAID buttons in the toolbar are:
 
 The counts are stated at three units — **findings**, **orgs** (distinct auditee
 UEI) and **audits** (distinct report) — and the unit is always named, because
-they differ: 29 findings across 14 orgs and 14 audits is not the same
+they differ: 34 findings across 18 orgs and 18 audits is not the same
 population as the 38 DoS-direct findings across 24 orgs and 24 audits.
 
 Two rules make the cross-agency numbers honest:
@@ -58,8 +80,8 @@ Two rules make the cross-agency numbers honest:
   union + both, and that identity is verified on every build.
 
 The buttons filter **audits**; the tiles count **findings**, and the two are
-not the same unit. "USAID-only" is 18 findings across 10 audits, but the
-USAID-only MDL button shows **8** audits — the other two hold USAID-only
+not the same unit. "USAID-only" is 23 findings across 14 audits, but the
+USAID-only MDL button shows **12** audits — the other two hold USAID-only
 findings *and* separate DoS-direct findings, so DoS owes a decision there too
 and the audit is not USAID's alone.
 
@@ -125,12 +147,12 @@ total.
 
 The Clearinghouse is updated weekly, so the page can drift behind the source.
 The button asks the FAC API — **from your own browser** — for Department of
-State audits filed since this page was built, and shows anything that is not
-yet in the reviewed set.
+State *or* USAID audits filed since this page was built, and shows anything
+that is not yet in the reviewed set.
 
 How it behaves:
 
-- **4 API calls per check** (discovery, metadata, State award lines, finding
+- **4 API calls per check** (discovery, metadata, federal award lines, finding
   flags). The full finding text and the corrective action plan load **only when
   you expand a card**.
 - Results are **cached in your browser**, so a second check costs nothing and
@@ -139,7 +161,7 @@ How it behaves:
   **10 requests per hour per IP address**. If you hit that ceiling the page
   says so plainly and tries nothing further.
 - A new audit is shown with a **"New"** badge and the note *pending local
-  review* — it has API facts but no language-model review yet. The nightly
+  review* — it has API facts but no language-model review yet. The weekly
   refresh folds it into the reviewed set.
 
 ## Data sources
@@ -148,7 +170,7 @@ Everything comes from the public FAC API (`api.fac.gov`):
 
 | Endpoint | What it provides |
 |---|---|
-| `federal_awards` | Which audits exist, their fiscal year, acceptance date, the awarding agency (prefix `19` = Department of State), and each award's number as filed, assistance listing number and program name |
+| `federal_awards` | Which audits exist, their fiscal year, acceptance date, the awarding agency (prefix `19` = Department of State, `98` = USAID), and each award's number as filed, assistance listing number and program name |
 | `general` | Auditee name, state, fiscal year, amounts, opinion |
 | `findings` | Per-finding flags: material weakness, questioned cost, repeat finding |
 | `findings_text` | The finding language exactly as the auditors wrote it |
@@ -170,9 +192,10 @@ JSON and fails the build if anything disagrees.
 
 ## Nightly refresh
 
-A scheduled job runs at **04:00** and:
+A scheduled job runs **weekly, on Mondays**, and:
 
-1. asks the FAC API for Department-of-State audits that are not yet reviewed;
+1. asks the FAC API for Department of State or USAID audits that are not yet
+   reviewed;
 2. downloads each new audit's PDF (checking the magic bytes);
 3. reviews it with the local model;
 4. pulls the verbatim finding text and corrective action plans from the API;
@@ -185,6 +208,7 @@ If nothing new was filed, nothing is published and the live page is untouched.
 
 ```
 index.html              the page (generated - do not edit)
+data/*.csv              the downloadable full dataset (generated - do not edit)
 assets/fonts.css        self-hosted EB Garamond + Open Sans
 assets/fac-check.css    styling for the check button and the new-audit cards
 assets/fac-check.js     the client-side "check for new audits" logic

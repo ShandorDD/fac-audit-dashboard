@@ -2,9 +2,9 @@
 
 **Live page:** <https://shandordd.github.io/fac-audit-dashboard/>
 
-An independent review of the audits the U.S. Department of State (and its
-grantees) files with the Federal Audit Clearinghouse (FAC), fiscal years
-2025–2026. This is **not an official Department of State product**.
+An independent review of the audits the U.S. Department of State and USAID
+(and their grantees) file with the Federal Audit Clearinghouse (FAC), fiscal
+years 2025–2026. This is **not an official Department of State product**.
 
 ---
 
@@ -13,9 +13,9 @@ grantees) files with the Federal Audit Clearinghouse (FAC), fiscal years
 This is an **independent analytical review** of publicly filed federal Single
 Audit reports. It answers a narrow, verifiable question:
 
-> *For every Single Audit that the Department of State (or a State Department
-> grantee) filed with the Federal Audit Clearinghouse, what did the auditors
-> actually report — and in which of those audits does the Department itself
+> *For every Single Audit that the Department of State or USAID (or one of
+> their grantees) filed with the Federal Audit Clearinghouse, what did the
+> auditors actually report — and in which of those audits does an agency itself
 > owe a management decision?*
 
 Everything on the page is derived from the Clearinghouse's own public API and
@@ -28,16 +28,49 @@ rewritten, or paraphrased away.
 
 | Measure | Count |
 |---|---|
-| Audits reviewed | 548 |
-| Fiscal years | 2025 (540 audits), 2026 (8 audits) |
-| Distinct findings | 924 (de-duplicated from 38,359 raw API rows) |
+| Audits in corpus | 688 (every FY25/26 audit with a Department of State **or** USAID award line) |
+| Audits reviewed | 687 (the FAC withholds one PDF — see *Scope* below) |
+| Fiscal years | 2025 (677 audits), 2026 (11 audits) |
+| Distinct findings | 1,001 (de-duplicated from 38,811 raw API rows) |
 | Auditees with State-line findings | 35 distinct organisations |
 | Audits carrying State-line findings | 36 |
 | Distinct DoS assistance listings | 73 (1,097 award rows) |
 
-The auditee footprint is concentrated where one would expect: **DC (74
-audits), New York (64), California (38), Virginia (30), Massachusetts (26)**,
-followed by Pennsylvania, Ohio and Illinois.
+The auditee footprint is concentrated where one would expect: **DC (94
+audits), New York (76), California (53), Massachusetts (41), Virginia (40)**,
+followed by Pennsylvania, Illinois, Maryland and Ohio.
+
+
+### 2.2a Scope: what "the corpus" means here
+
+The corpus is **every FY25/26 Single Audit that carries at least one
+Department of State (ALN `19`) or USAID (ALN `98`) award line** — 688 audits,
+verified by set equality against the live API in both directions:
+
+| Population | Audits |
+|---|---|
+| ALN 19 (Department of State) | 549 |
+| ALN 98 (USAID) | 330 |
+| Both | 191 |
+| **Union (the corpus)** | **688** |
+
+An earlier build of this site queried the award table for prefix `19` only.
+That is the *DoS* population, and it silently omitted **139 USAID-only
+audits** — audits whose only federal money came from USAID. The corpus is now
+the union, and the page renders **all 688** audits as cards; the verifier
+asserts the card count against the corpus list and fails the build if one goes
+missing.
+
+**687 of the 688 are reviewed. One is not, and the page says so.** That audit
+is filed by a tribal entity and the Clearinghouse marks it `is_public = false`:
+no PDF is published, so there is no document to read and no local model ever
+judged it. It appears on the page as a **NOT RATED** card carrying the
+structured API record only — metadata, its two award references, and the
+significant-deficiency flag the API reports. It is **not** given a severity,
+because inventing one would assert a judgement the record does not support,
+and it is **not** dropped, because dropping it would shrink the corpus without
+saying so. (FAC withholds the PDF for 478 tribal audits in FY25/26 in total;
+only this one falls inside the DoS/USAID scope.)
 
 ---
 
@@ -54,8 +87,10 @@ nothing is published.
 discover → download → extract → local-LLM review → enrich → rebuild → verify → publish
 ```
 
-1. **Discover.** Query the FAC API for every audit whose awarding agency prefix
-   is `19` (Department of State) that is not yet in the reviewed set.
+1. **Discover.** Query the FAC API for every audit whose award lines carry
+   prefix `19` (Department of State) **or** `98` (USAID) that is not yet in the
+   reviewed set. The union is what makes the corpus complete: a query on `19`
+   alone silently excludes every USAID-only audit.
 2. **Download.** Fetch each new audit's PDF from `app.fac.gov` and check the
    magic bytes before trusting it.
 3. **Extract.** Pull the Schedule of Findings and Questioned Costs out of the
@@ -118,10 +153,12 @@ note beneath the tiles.
 
 ### 2.3a USAID and assistance listing 98.001
 
-The corpus is a State audit corpus, but USAID money is inside it. Assistance
-listing **98.001** (USAID Development Assistance) carries agency prefix `98`,
-and **191** of the 548 audits hold at least one prefix-`98` award line
-(**181** of them with a 98.001 line specifically).
+USAID money is inside the corpus, and for many audits it is the *only* money
+there. Assistance listing **98.001** (USAID Development Assistance) carries
+agency prefix `98`, and **330** of the 688 audits hold at least one prefix-`98`
+award line (**287** of them with a 98.001 line specifically). **139** of the 688
+audits have no Department of State award line at all — they are USAID-only, and
+they were invisible to the original Department-of-State-only query.
 
 Because a single audit can hold both State and USAID money, the site computes
 the two management-decision populations **separately and then crosses them**,
@@ -130,11 +167,11 @@ rather than merging them into one number:
 | Population | Orgs | Audits | Findings |
 |---|---|---|---|
 | DoS-direct (State owes MDL) | 24 | 24 | 38 |
-| USAID-direct (USAID owes MDL) | 14 | 14 | 29 |
+| USAID-direct (USAID owes MDL) | 18 | 18 | 34 |
 | **Both agencies, same finding** | 6 | 6 | 11 |
 | DoS-only | 19 | 19 | 27 |
-| USAID-only | 10 | 10 | 18 |
-| **Union** | 32 | 32 | 56 |
+| USAID-only | 14 | 14 | 23 |
+| **Union** | 36 | 36 | 61 |
 
 Two rules keep the cross-tab honest:
 
@@ -146,12 +183,12 @@ Two rules keep the cross-tab honest:
    *one finding carrying two obligations*, not two findings. DoS-direct +
    USAID-direct = union + both, checked on every build at all three units.
 
-Of the 36 findings touching a 98.001 award line, **13** sit on direct 98.001
-lines only, **7** on subaward lines only, and **16** touch both.
+Of the 42 findings touching a 98.001 award line, **15** sit on direct 98.001
+lines only, **8** on subaward lines only, and **19** touch both.
 
 **One label, two units.** The "USAID-only" figure above is a **finding-level**
-class: 18 findings, sitting in 10 audits. The **USAID-only MDL button** is
-**audit-level** and shows **8** audits. They differ by exactly two audits
+class: 23 findings, sitting in 14 audits. The **USAID-only MDL button** is
+**audit-level** and shows **12** audits. They differ by exactly two audits
 (`2025-06-GSAFAC-0000407156`, `2025-06-GSAFAC-0000410163`), which each hold
 USAID-only findings *and* separate DoS-direct findings — so USAID owes a
 decision there, but DoS owes one too, and the audit is not USAID's alone.
@@ -211,9 +248,14 @@ FAIN.
   cached locally. The Clearinghouse rate-limits the demo key to roughly ten
   requests per hour per IP address, and the page says so plainly rather than
   failing silently.
-- **Read the audit PDF itself.** The site ships zero documents — 548 links go
+- **Read the audit PDF itself.** The site ships zero documents — 687 links go
   out to `app.fac.gov` — so nothing is duplicated and the reader always sees
   the authoritative copy.
+- **Download the whole dataset.** Every number on the page is also available as
+  CSV: one row per audit, one row per federal award line, one row per finding,
+  and one row per tile metric. The links are generated from the export index,
+  so the row count printed beside each link is the real row count of the file
+  that will be downloaded.
 
 ---
 
@@ -224,7 +266,7 @@ local disk, a network share, or a private repository.
 
 | Endpoint | What it provides |
 |---|---|
-| `federal_awards` | Which audits exist; fiscal year; acceptance date; awarding agency (prefix `19` = Department of State); each award's identifier as filed, assistance listing number and program name |
+| `federal_awards` | Which audits exist; fiscal year; acceptance date; awarding agency (prefix `19` = Department of State, `98` = USAID); each award's identifier as filed, assistance listing number and program name |
 | `general` | Auditee name, state, fiscal year, amounts, opinion |
 | `findings` | Per-finding flags: material weakness, significant deficiency, questioned cost, repeat finding, modified opinion |
 | `findings_text` | The finding language exactly as the auditors wrote it |
@@ -233,12 +275,12 @@ local disk, a network share, or a private repository.
 
 The direct-versus-pass-through ground truth was built from **official FAC bulk
 exports** (general, federal awards, findings, passthrough) via a separate
-fetch route. Both routes reconcile exactly: 924 findings, 57 State-line, 35
+fetch route. Both routes reconcile exactly: 1,001 findings, 57 State-line, 35
 organisations, zero divergence.
 
 **One honest caveat on the award labels.** The pass-through join is
-authoritative but it does not apply to every row: 57,574 of the 120,588
-award rows carry a joined subaward identifier, and on 15,173 of them that
+authoritative but it does not apply to every row: 63,273 of the 129,882
+award rows carry a joined subaward identifier, and on 16,529 of them that
 identifier matches the filed value exactly — which is what proves the
 reference is a subaward id rather than a Federal award number. The rest
 are labelled `award number`, the honest fallback, rather than being
@@ -261,7 +303,7 @@ direct-only plus both; that every award reference resolves to a real award
 row; that no award is mislabelled; that the page carries its scope note; and
 that no document or private API key is embedded.
 
-**Failures are meant to be loud.** The nightly refresh refuses to publish if
+**Failures are meant to be loud.** The weekly refresh refuses to publish if
 the verifier fails or if the classification ground truth is unreadable. It
 distinguishes *"nothing new was filed"* (a successful no-op) from *"I could
 not check"* — the latter exits non-zero and says so, because a run that could
@@ -269,9 +311,9 @@ not reach the API must never be reported as a clean bill of health.
 
 ---
 
-## 5. Nightly refresh
+## 5. Weekly refresh
 
-A scheduled job runs at **04:00** and performs the full pipeline above,
+A scheduled job runs **weekly, on Mondays**, and performs the full pipeline above,
 publishing only when something changed and only after the verifier passes. The
 FAC API allows 1,000 requests per hour; the pipeline waits out the quota
 window rather than aborting, and a partial run never overwrites good data with
@@ -283,6 +325,7 @@ nothing.
 
 ```
 index.html               the page (generated — do not edit)
+data/*.csv               the downloadable full dataset (generated — do not edit)
 assets/fonts.css         self-hosted EB Garamond + Open Sans
 assets/fac-check.css     styling for the check button and new-audit cards
 assets/fac-check.js      the client-side "check for new audits" logic
